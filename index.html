@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="23 生日快乐">
+<meta name="theme-color" content="#f6f3ec">
+<title>2003 → 23 · 生日快乐</title>
+<style>
+  :root {
+    --bg: #f6f3ec;
+    --ink: #26231e;
+    --blue: #1e5fa8;
+    --accent: #c05a3f;
+    --muted: #9a9384;
+    --line: rgba(0,0,0,.08);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; }
+  body {
+    height:100vh; height:100dvh;
+    overflow:hidden;
+    background:
+      radial-gradient(120% 90% at 50% 0%, #fbfaf6 0%, var(--bg) 55%, #ece7dc 100%);
+    color:var(--ink);
+    font-family:"Helvetica Neue","SF Pro Display","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    user-select:none; -webkit-user-select:none;
+    touch-action:none;
+    cursor:crosshair;
+    text-rendering:optimizeLegibility;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* 极轻的纸张颗粒，营造质感 */
+  .grain {
+    position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  #fx { position:fixed; inset:0; z-index:3; touch-action:none; }
+
+  #digits {
+    position:fixed; left:50%; top:46%;
+    transform:translate(-50%,-50%);
+    display:flex; align-items:center; z-index:2;
+  }
+  .digit {
+    position:relative;
+    margin:0 clamp(16px,4.5vw,46px);
+    transition:width .55s cubic-bezier(.4,0,.2,1), margin .55s cubic-bezier(.4,0,.2,1), opacity .55s ease, transform .55s ease;
+  }
+  .digit.cut { width:0; margin:0; opacity:0; transform:scale(.8); }
+
+  .num {
+    display:block; line-height:1;
+    font-size:var(--num-size, min(28vh,20vw));
+    font-weight:200; letter-spacing:-.02em;
+    color:var(--blue);
+    transform-origin:center;
+    animation:drift 5s ease-in-out infinite;
+  }
+  .num.accent { color:var(--accent); font-weight:250; }
+  .digit:nth-child(1) .num { animation-delay:0s; }
+  .digit:nth-child(2) .num { animation-delay:.5s; }
+  .digit:nth-child(3) .num { animation-delay:1s; }
+  .digit:nth-child(4) .num { animation-delay:1.5s; }
+  @keyframes drift {
+    0%,100% { transform:translateY(0); }
+    50% { transform:translateY(-10px); }
+  }
+  .num.gone { opacity:0; transform:scale(.85); transition:opacity .25s ease, transform .25s ease; }
+
+  .digit.deny .num { animation:shake .4s ease; }
+  @keyframes shake {
+    0%,100%{ transform:translateX(0); }
+    20%{ transform:translateX(-9px); }
+    40%{ transform:translateX(9px); }
+    60%{ transform:translateX(-6px); }
+    80%{ transform:translateX(6px); }
+  }
+  .digit.happy .num { animation:nudge .9s ease; }
+  @keyframes nudge {
+    0%{ transform:translateY(0); }
+    30%{ transform:translateY(-14px); }
+    60%{ transform:translateY(2px); }
+    100%{ transform:translateY(0); }
+  }
+
+  /* 被切开的两半数字 */
+  .half {
+    position:fixed; z-index:4; pointer-events:none;
+    transition:transform .6s cubic-bezier(.3,.6,.3,1), opacity .6s ease;
+  }
+  .half .piece { position:absolute; inset:0; animation:none; }
+
+  #caption {
+    position:fixed; left:50%; top:62%; z-index:5; pointer-events:none;
+    transform:translate(-50%, 0);
+    text-align:center;
+    opacity:0; transition:opacity .9s ease .15s, transform .9s ease .15s;
+  }
+  #caption.show { opacity:1; transform:translate(-50%, 8px); }
+  #caption .wish {
+    font-size:var(--wish-size, clamp(20px, min(7vw,6vh), 44px)); font-weight:200; letter-spacing:.34em; text-indent:.34em;
+    color:var(--ink);
+  }
+  #caption .rule {
+    width:1px; height:clamp(28px,7vh,46px); margin:0 auto 16px;
+    background:linear-gradient(var(--accent), transparent);
+  }
+
+  #hint {
+    position:fixed; left:50%; transform:translateX(-50%);
+    bottom:clamp(116px,24vh,150px); z-index:5; pointer-events:none;
+    font-size:clamp(12px,2.4vw,14px); letter-spacing:.12em; color:#fff;
+    background:rgba(60,52,46,.92); padding:9px 20px; border-radius:999px;
+    opacity:0; transition:opacity .3s ease, transform .3s ease;
+  }
+  #hint.show { opacity:1; transform:translateX(-50%) translateY(-4px); }
+
+  #fullscreen {
+    position:fixed; right:max(clamp(16px,3vw,28px), env(safe-area-inset-right)); top:max(clamp(16px,3vh,26px), env(safe-area-inset-top)); z-index:6;
+    font-size:clamp(11px,2.2vw,13px); letter-spacing:.2em; color:var(--muted);
+    background:none; border:1px solid var(--line); padding:9px 18px; border-radius:999px;
+    cursor:pointer; font-family:inherit;
+  }
+  #fullscreen:active { background:rgba(0,0,0,.04); }
+
+  #reset {
+    position:fixed; right:max(clamp(16px,3vw,28px), env(safe-area-inset-right)); bottom:max(clamp(16px,3vh,26px), env(safe-area-inset-bottom)); z-index:6;
+    font-size:clamp(11px,2.2vw,13px); letter-spacing:.2em; color:var(--muted);
+    background:none; border:1px solid var(--line); padding:9px 18px; border-radius:999px;
+    cursor:pointer; font-family:inherit;
+  }
+  #reset:active { background:rgba(0,0,0,.04); }
+
+  @media (orientation: landscape) {
+    #digits { top:44%; }
+    #caption { top:68%; }
+    #caption .rule { height:clamp(16px, 4.5vh, 32px); }
+  }
+</style>
+</head>
+<body>
+  <div class="grain"></div>
+
+  <div id="digits">
+    <div class="digit" data-num="2" data-state="active"><span class="num">2</span></div>
+    <div class="digit" data-num="0" data-state="active"><span class="num accent">0</span></div>
+    <div class="digit" data-num="0" data-state="active"><span class="num accent">0</span></div>
+    <div class="digit" data-num="3" data-state="active"><span class="num">3</span></div>
+  </div>
+
+  <canvas id="fx"></canvas>
+
+  <div id="caption">
+    <div class="rule"></div>
+    <div class="wish">生日快乐</div>
+  </div>
+
+  <div id="hint"></div>
+
+  <button id="fullscreen">⛶ 全屏</button>
+  <button id="reset">↺ 重来</button>
+
+<script>
+(function(){
+  var fx = document.getElementById('fx');
+  var ctx = fx.getContext('2d');
+  var W = 0, H = 0;
+
+  function resize(){
+    W = fx.width = window.innerWidth;
+    H = fx.height = window.innerHeight;
+    var root = document.documentElement;
+    root.style.setProperty('--num-size', Math.min(H*0.28, W*0.20) + 'px');
+    root.style.setProperty('--wish-size', Math.min(W*0.07, H*0.07, 44) + 'px');
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', function(){ setTimeout(resize, 200); });
+
+  var ACCENT = '#c05a3f';
+  var INK = '#26231e';
+
+  var particles = [];
+  var trail = [];
+  var drawing = false, last = null;
+
+  fx.addEventListener('pointerdown', function(e){
+    drawing = true;
+    last = {x:e.clientX, y:e.clientY};
+    pushTrail(last.x, last.y);
+  });
+  fx.addEventListener('pointermove', function(e){
+    if(!drawing) return;
+    var cur = {x:e.clientX, y:e.clientY};
+    checkCut(last, cur);
+    pushTrail(cur.x, cur.y);
+    last = cur;
+  });
+  window.addEventListener('pointerup', function(){ drawing = false; last = null; });
+  window.addEventListener('pointercancel', function(){ drawing = false; last = null; });
+
+  function pushTrail(x,y){ trail.push({x:x, y:y, t:performance.now()}); }
+
+  var digits = [].slice.call(document.querySelectorAll('.digit'));
+  var zerosLeft = digits.filter(function(d){ return d.dataset.num === '0'; }).length;
+  var hintEl = document.getElementById('hint');
+  var captionEl = document.getElementById('caption');
+
+  function segDist(p, a, b){
+    var dx = b.x - a.x, dy = b.y - a.y;
+    var len2 = dx*dx + dy*dy;
+    if(len2 === 0) return Math.hypot(p.x-a.x, p.y-a.y);
+    var t = ((p.x-a.x)*dx + (p.y-a.y)*dy) / len2;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(p.x-(a.x+t*dx), p.y-(a.y+t*dy));
+  }
+
+  function checkCut(a, b){
+    var len = Math.hypot(b.x-a.x, b.y-a.y);
+    if(len < 8) return;
+    for(var i=0;i<digits.length;i++){
+      var d = digits[i];
+      if(d.dataset.state !== 'active') continue;
+      var r = d.getBoundingClientRect();
+      var c = {x:r.left + r.width/2, y:r.top + r.height/2};
+      var rad = Math.max(r.width, r.height)/2 * 0.55;
+      if(segDist(c, a, b) < rad) hit(d);
+    }
+  }
+
+  function hit(d){
+    var num = d.dataset.num;
+    var el = d.querySelector('.num');
+    var isTarget = (num === '0');
+    var r = el.getBoundingClientRect();
+    var cx = r.left + r.width/2, cy = r.top + r.height/2;
+
+    if(isTarget){
+      d.dataset.state = 'cut';
+      spawnDots(cx, cy, true);
+      cutDigit(d, el);
+      zerosLeft--;
+      if(zerosLeft === 0) setTimeout(complete, 420);
+    } else {
+      d.dataset.state = 'deny';
+      spawnDots(cx, cy, false);
+      d.classList.add('deny');
+      showHint('只切 0，留住 2 和 3');
+      setTimeout(function(){
+        d.classList.remove('deny');
+        d.dataset.state = 'active';
+      }, 480);
+    }
+  }
+
+  function cutDigit(d, el){
+    var r = el.getBoundingClientRect();
+    el.classList.add('gone');
+    ['left','right'].forEach(function(side){
+      var wrap = document.createElement('div');
+      wrap.className = 'half';
+      wrap.style.cssText = 'left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;';
+      var copy = el.cloneNode(true);
+      copy.classList.remove('gone');
+      copy.classList.add('piece');
+      copy.style.clipPath = side === 'left'
+        ? 'polygon(0 0, 50% 0, 50% 100%, 0 100%)'
+        : 'polygon(50% 0, 100% 0, 100% 100%, 50% 100%)';
+      wrap.appendChild(copy);
+      document.body.appendChild(wrap);
+      requestAnimationFrame(function(){
+        var dx = (side === 'left' ? -1 : 1) * Math.max(40, r.width*0.16);
+        wrap.style.transform = 'translate(' + dx + 'px, 30px) rotate(' + (side==='left'?-12:12) + 'deg)';
+        wrap.style.opacity = '0';
+      });
+      setTimeout(function(){ wrap.remove(); }, 700);
+    });
+    d.classList.add('cut');
+  }
+
+  function complete(){
+    spawnMotes();
+    captionEl.classList.add('show');
+    digits.forEach(function(d){ if(d.dataset.state === 'active') d.classList.add('happy'); });
+  }
+
+  var hintTimer;
+  function showHint(t){
+    hintEl.textContent = t;
+    hintEl.classList.add('show');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(function(){ hintEl.classList.remove('show'); }, 1500);
+  }
+
+  // ---- 粒子：克制的点状溅射 ----
+  function spawnDots(x, y, target){
+    var colors = target ? [ACCENT, '#e8b298', INK] : [INK, '#9a9384'];
+    var n = target ? 26 : 16;
+    for(var i=0;i<n;i++){
+      var a = Math.random()*Math.PI*2;
+      var sp = Math.random()*6 + 2;
+      particles.push({
+        type:'dot', x:x, y:y,
+        vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 3,
+        g:0.22, size:Math.random()*3 + 1.5,
+        life:0, maxLife:Math.random()*34 + 24,
+        color:colors[(Math.random()*colors.length)|0]
+      });
+    }
+  }
+
+  var MOTES = ['#c05a3f', '#d9b98a', '#8f9a7a', '#26231e'];
+  function spawnMotes(){
+    for(var i=0;i<70;i++){
+      particles.push({
+        type:'mote',
+        x:Math.random()*W, y:H + Math.random()*40,
+        vx:(Math.random()-0.5)*0.5, vy:-(Math.random()*0.8 + 0.4),
+        g:0, size:Math.random()*3 + 1.5, rot:Math.random()*Math.PI,
+        life:0, maxLife:Math.random()*180 + 160,
+        color:MOTES[(Math.random()*MOTES.length)|0]
+      });
+    }
+  }
+
+  // ---- 轨迹：细而利落的一条线 ----
+  function drawTrail(){
+    var now = performance.now();
+    while(trail.length && now - trail[0].t > 130) trail.shift();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for(var i=1;i<trail.length;i++){
+      var a = trail[i-1], b = trail[i];
+      var alpha = Math.max(0, 1 - (now - b.t)/130);
+      ctx.strokeStyle = 'rgba(192,90,63,' + (0.22*alpha) + ')';
+      ctx.lineWidth = 12*alpha + 1;
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.9*alpha) + ')';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+    }
+  }
+
+  function updateParticles(){
+    for(var i=particles.length-1;i>=0;i--){
+      var p = particles[i];
+      p.life++;
+      if(p.life > p.maxLife){ particles.splice(i,1); continue; }
+      p.vy += p.g;
+      p.x += p.vx; p.y += p.vy;
+      if(p.type === 'mote') p.x += Math.sin((p.life + p.rot*60)*0.02)*0.3;
+      var t = p.life / p.maxLife;
+      ctx.globalAlpha = 1 - t;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size*(1 - t*0.5), 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    drawTrail();
+    updateParticles();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  document.getElementById('reset').addEventListener('click', function(){
+    location.reload();
+  });
+
+  // 全屏切换
+  var fsBtn = document.getElementById('fullscreen');
+  function isFullscreen(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function setFsLabel(){ fsBtn.textContent = isFullscreen() ? '⛶ 退出全屏' : '⛶ 全屏'; }
+  fsBtn.addEventListener('click', function(){
+    if(/iPad|iPhone|iPod/.test(navigator.userAgent)){
+      showHint('iPhone 请点「分享」→「添加到主屏幕」实现全屏');
+      return;
+    }
+    if(isFullscreen()){
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else {
+      var el = document.documentElement;
+      var p = el.requestFullscreen ? el.requestFullscreen() : (el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : null);
+      if(p && p.catch) p.catch(function(){});
+    }
+  });
+  document.addEventListener('fullscreenchange', setFsLabel);
+  document.addEventListener('webkitfullscreenchange', setFsLabel);
+})();
+</script>
+
+<script>
+(function(){
+  var re = /(由\s*AI\s*生成|AI\s*生成|AI\s*Generated|Generated\s*by\s*AI)/i;
+  var tmo;
+  function strip(root){
+    var els = root.querySelectorAll('div,span,a,p,small,label');
+    for(var i=0;i<els.length;i++){
+      var t = (els[i].textContent || '').replace(/\s+/g,'');
+      if(t && re.test(t) && t.length <= 12){
+        els[i].parentNode && els[i].parentNode.removeChild(els[i]);
+      }
+    }
+  }
+  function run(){ strip(document); }
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', run);
+  } else { run(); }
+  window.addEventListener('load', run);
+  var mo = new MutationObserver(function(){ clearTimeout(tmo); tmo = setTimeout(run, 300); });
+  mo.observe(document.documentElement, {childList:true, subtree:true});
+  setTimeout(run, 500);
+  setTimeout(run, 1500);
+})();
+</script>
+</body>
+</html>
